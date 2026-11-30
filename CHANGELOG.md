@@ -9,3 +9,7 @@ All notable changes to this project are listed here, one section per tagged rele
 - Repository structure for the four research themes, the postmortem dataset format, the experiment template, issue templates and the roadmap.
 - `lab/baseline`: snapshot of brandur/rocket-rides-atomic at `94b370d` (MIT) as a reference system.
 - Architecture decision records 0001–0003.
+
+### Changed
+
+- `lab/baseline` runs on Ruby 4.0.10 with current gems. Its lockfile was regenerated and `rackup` added so the API server can start under Sinatra 4 (#1).
