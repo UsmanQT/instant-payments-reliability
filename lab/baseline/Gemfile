@@ -3,6 +3,7 @@ source "https://rubygems.org"
 gem "excon"
 gem "pg"
 gem "puma"
+gem "rackup" # Sinatra 4 / Rack 3 need it to start a server (added in this repository)
 gem "sequel"
 gem "sinatra"
 gem "stripe"
