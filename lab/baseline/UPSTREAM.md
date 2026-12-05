@@ -28,7 +28,13 @@ Keep this list complete. Every change to files in this folder must be recorded h
 | 2026-12-05 | `config.rb` | Added `Stripe.max_network_retries = 0` | stripe-ruby 3.3.2 (upstream) defaulted to 0 retries; stripe-ruby 21.1.0 defaults to 2 and retries on read timeouts, connection errors and 409s. Without this, a timed-out charge is retried silently inside the SDK while `atomic_phase` holds its serializable transaction, which changes the failure behavior this project studies (review of #11) |
 | 2026-12-05 | `api.rb` | Added `set :host_authorization, { permitted_hosts: [] }` | Sinatra 4.2 rejects Host headers other than `localhost`, `.localhost`, `.test` and IP addresses in development with 403 "Host not permitted"; Sinatra 2 (upstream) had no such check. An empty list permits every host, as upstream did (review of #11) |
 
-Application logic is unchanged. The two lines added to `config.rb` and `api.rb` only restore upstream behavior that the dependency upgrade had changed.
+| 2026-12-05 | `config.rb` | Added `Stripe.api_base = ENV["STRIPE_API_BASE"]` when set | Lets the baseline use stripe-mock instead of the real Stripe API (#2) |
+| 2026-12-05 | `api.rb` | Added `set :bind, ENV["API_BIND"]` when set | Sinatra binds to `localhost` in development, so other containers could not reach the API. docker-compose sets `API_BIND=0.0.0.0` (#2) |
+| 2026-12-05 | `spec/api_spec.rb`, `spec/spec_helper.rb` | Tagged `stores results for a permanent failure` with `requires_real_stripe`; excluded such specs when `STRIPE_API_BASE` is set | stripe-mock accepts every charge and cannot produce the card decline the spec expects (#2) |
+| 2026-12-05 | `.travis.yml` | Removed | Replaced by `.github/workflows/baseline.yml` at the repository root (#2) |
+| 2026-12-05 | `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `docker/initdb.sh`, `scripts/smoke_test.sh`, `RUNNING.md` | Added | Run the baseline and its tests with Docker and stripe-mock, locally and in CI (#2) |
+
+Application logic is unchanged. The lines added to `config.rb` and `api.rb` restore upstream behavior that the dependency upgrade had changed, or are configuration switches that do nothing unless their environment variable is set.
 
 ## Major dependency changes (2026-11-30)
 
@@ -61,7 +67,13 @@ Same Docker setup as above.
 
 ## Known limitations
 
-- `.travis.yml` is from upstream and no longer used. CI moves to GitHub Actions in #2.
-- In development mode (`RACK_ENV` unset), Sinatra binds the API to `localhost`, so it cannot be reached from other containers. This was true upstream as well; it is handled in #2.
-- The results in this file were produced with a stripe-mock preload helper that is not committed, so they cannot yet be rerun from the repository alone. #2 makes the stripe-mock setup part of the repository.
+- The results in the two verification sections above were produced with a stripe-mock preload helper that was not committed. Since #2 the same checks can be rerun from the repository: see `RUNNING.md` and the section below.
 - With stripe-mock, nothing can be learned about Stripe-side idempotency or card declines, because stripe-mock is stateless. This matters for E01 (#4).
+
+## Verification of the Docker setup (2026-12-05, #2)
+
+Reproducible from the repository with the commands in `RUNNING.md`. The same steps run in CI (`.github/workflows/baseline.yml`).
+
+- `docker compose run --rm test`: 28 examples, 0 failures. The `requires_real_stripe` spec is excluded.
+- `docker compose up -d` then `./scripts/smoke_test.sh`: all checks pass (new key → 201, replay → 201, changed parameters → 409, `Host: api` → 201, exactly one ride for the replayed key, all four processes running).
+- `simulator` profile: traffic reaches the API through the shared network; requests split between 201 and deliberate 500s, leaving keys at `ride_created` for the completer.

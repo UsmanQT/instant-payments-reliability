@@ -2,6 +2,15 @@
 
 A dated record of what was done, what failed and what was decided. Only things that actually happened go here. Newest entries first.
 
+## 2026-12-05 — Issue #2: Docker setup and CI for the baseline
+
+- Added a Docker setup in `lab/baseline/`: a Dockerfile (Ruby 4.0.10), `docker-compose.yml` with Postgres 17.12, stripe-mock v0.206.0, a one-time `setup` job that seeds the users, and the four baseline processes. Optional `simulator` and `test` profiles.
+- Code switches, each inactive unless its environment variable is set: `STRIPE_API_BASE` points Stripe at stripe-mock, `API_BIND` overrides Sinatra's localhost-only bind. Tagged the one spec that needs a real card decline as `requires_real_stripe` and skip it under stripe-mock.
+- Two compose details worth remembering: the Postgres healthcheck uses TCP (`-h 127.0.0.1`), because during first-start initialization Postgres listens only on a Unix socket and a socket check would pass before the databases exist. And because `simulator.rb` and `spec_helper.rb` hard-code `localhost`, those containers share the network of `api` and `postgres` instead of changing upstream code.
+- Added `scripts/smoke_test.sh` and a GitHub Actions workflow that builds, runs the specs, starts the stack and runs the smoke test. The workflow has no path filter so it always reports and can become a required check.
+- Results, all local: specs 28 examples, 0 failures (1 excluded); smoke test passed; simulator traffic reached the API. This replaces the uncommitted preload helper used in #1, so results can now be rerun from the repository.
+- Removed upstream `.travis.yml`.
+
 ## 2026-12-05 — Review fixes for PR #11
 
 - Reviewed PR #11 and found two behavior changes caused by the dependency upgrade, both confirmed in the gems' source:

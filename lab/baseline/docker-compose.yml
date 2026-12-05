@@ -1,0 +1,94 @@
+# Added in this repository: runs the baseline with Postgres and stripe-mock, so
+# no Stripe account is needed. See RUNNING.md.
+name: rocket-rides-baseline
+
+x-app: &app
+  build: .
+  image: rocket-rides-baseline:local
+  environment: &app-env
+    DATABASE_URL: postgres://postgres:rides@postgres/rocket-rides-atomic
+    STRIPE_API_KEY: sk_test_placeholder
+    STRIPE_API_BASE: http://stripe-mock:12111
+    API_PORT: "5004"
+  depends_on:
+    setup:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: postgres:17.12
+    environment:
+      # Local development password only; the port is not published.
+      POSTGRES_PASSWORD: rides
+    volumes:
+      - ./schema.sql:/schema/schema.sql:ro
+      - ./docker/initdb.sh:/docker-entrypoint-initdb.d/initdb.sh:ro
+    healthcheck:
+      # TCP check: the temporary server used during initialization listens only
+      # on a Unix socket, so this passes only after initdb.sh has finished.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "rocket-rides-atomic-test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  stripe-mock:
+    image: stripe/stripe-mock:v0.206.0
+
+  # Seeds the two users from up.rb (creates their Stripe customers in stripe-mock).
+  setup:
+    <<: *app
+    command: ["bundle", "exec", "ruby", "up.rb"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      stripe-mock:
+        condition: service_started
+
+  api:
+    <<: *app
+    command: ["bundle", "exec", "ruby", "api.rb"]
+    environment:
+      <<: *app-env
+      API_BIND: 0.0.0.0
+    ports:
+      - "5004:5004"
+
+  completer:
+    <<: *app
+    command: ["bundle", "exec", "ruby", "completer.rb"]
+
+  enqueuer:
+    <<: *app
+    command: ["bundle", "exec", "ruby", "enqueuer.rb"]
+
+  reaper:
+    <<: *app
+    command: ["bundle", "exec", "ruby", "reaper.rb"]
+
+  # Optional traffic generator. simulator.rb calls localhost, so it shares the
+  # api container's network. Start with: docker compose --profile simulator up
+  simulator:
+    <<: *app
+    profiles: ["simulator"]
+    command: ["bundle", "exec", "ruby", "simulator.rb"]
+    network_mode: "service:api"
+    depends_on:
+      api:
+        condition: service_started
+
+  # Test suite. spec_helper.rb connects to Postgres on localhost, so it shares
+  # the postgres container's network. Run with: docker compose run --rm test
+  test:
+    <<: *app
+    profiles: ["test"]
+    command: ["bundle", "exec", "rspec"]
+    network_mode: "service:postgres"
+    environment:
+      <<: *app-env
+      PGUSER: postgres
+      PGPASSWORD: rides
+    depends_on:
+      postgres:
+        condition: service_healthy
+      stripe-mock:
+        condition: service_started
