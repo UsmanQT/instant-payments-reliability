@@ -7,6 +7,11 @@ class API < Sinatra::Base
   set :server, %w[puma]
   set :show_exceptions, false
 
+  # Added in this repository: Sinatra 4.1+ rejects Host headers other than
+  # localhost in development. Sinatra 2 (upstream) had no such check; an empty
+  # list permits every host, as before.
+  set :host_authorization, { permitted_hosts: [] }
+
   post "/rides" do
     user = authenticate_user(request)
     key_val = validate_idempotency_key(request)
