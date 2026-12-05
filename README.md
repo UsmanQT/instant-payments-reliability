@@ -52,6 +52,10 @@ See [ADR 0002](docs/adr/0002-baseline-as-reference-system.md) for why the baseli
 
 Every document separates **Inherited**, **Added in this project**, **Hypothesis**, **Experiment**, **Verified result** and **Limitations**. A claim is a verified result only if it links to an experiment that anyone can rerun from this repository.
 
+## Acknowledgments
+
+The reference system in [`lab/baseline/`](lab/baseline) is **[rocket-rides-atomic](https://github.com/brandur/rocket-rides-atomic) by [Brandur Leach](https://brandur.org)**, used under the MIT License. It accompanies his article [Implementing Stripe-like Idempotency Keys in Postgres](https://brandur.org/idempotency-keys), whose design (atomic phases, recovery points, and a completer for requests that fail partway) is the starting point for this project's work on unknown payment outcomes. Thank you, Brandur, for publishing both the article and the code.
+
 ## License
 
 Original work is licensed under [Apache-2.0](LICENSE). Third-party code keeps its own license; see [NOTICE](NOTICE).
