@@ -2,6 +2,15 @@
 
 A dated record of what was done, what failed and what was decided. Only things that actually happened go here. Newest entries first.
 
+## 2026-12-05 — Review fixes for PR #11
+
+- Reviewed PR #11 and found two behavior changes caused by the dependency upgrade, both confirmed in the gems' source:
+  - stripe-ruby went from 0 default network retries (3.3.2) to 2 (21.1.0). The SDK would silently retry a timed-out charge while `atomic_phase` holds its serializable transaction, hiding exactly the timeouts experiment E01 (#4) needs to see. Added `Stripe.max_network_retries = 0` to `config.rb`. A 503 probe showed 3 requests before the fix and 1 after.
+  - Sinatra 4.2 rejects Host headers other than localhost in development with 403. This would have broken the docker-compose setup in #2, where the simulator calls the API by service name. Added `set :host_authorization, { permitted_hosts: [] }` to `api.rb`. With the fix, `Host: api` returns 201; without it, 403.
+- Both lines restore upstream behavior and are recorded in `lab/baseline/UPSTREAM.md`. Specs unchanged at 28 of 29.
+- Left for #2: the API binds to localhost in development mode (also true upstream), and the stripe-mock setup still has to be committed so results can be rerun from the repository.
+- **Lesson:** a dependency upgrade can change behavior without failing any test. For a reference system, check default settings (retries, timeouts, security middleware) and not just whether the tests pass.
+
 ## 2026-11-30 — Issue #1: baseline on current Ruby
 
 - Pinned the baseline to Ruby 4.0.10 (`lab/baseline/.ruby-version`). Worked entirely in Docker (`ruby:4.0`) so the host Ruby was not changed.

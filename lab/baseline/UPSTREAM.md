@@ -25,8 +25,10 @@ Keep this list complete. Every change to files in this folder must be recorded h
 | 2026-11-30 | `.ruby-version` | Added, pinned to `4.0.10` | Upstream targeted Ruby 2.4.2, which is end-of-life and cannot build the old native gems (#1) |
 | 2026-11-30 | `Gemfile.lock` | Regenerated from scratch with current gem versions (Bundler 4.0.20), with platforms for Linux and macOS | The upstream lock (pg 0.18, puma 4.3, byebug 9, Bundler 1.14) does not install on current Ruby (#1) |
 | 2026-11-30 | `Gemfile` | Added `gem "rackup"` | Sinatra 4 / Rack 3 moved the server launcher into the `rackup` gem. Without it, `ruby api.rb` exits with "Sinatra could not start" (#1) |
+| 2026-12-05 | `config.rb` | Added `Stripe.max_network_retries = 0` | stripe-ruby 3.3.2 (upstream) defaulted to 0 retries; stripe-ruby 21.1.0 defaults to 2 and retries on read timeouts, connection errors and 409s. Without this, a timed-out charge is retried silently inside the SDK while `atomic_phase` holds its serializable transaction, which changes the failure behavior this project studies (review of #11) |
+| 2026-12-05 | `api.rb` | Added `set :host_authorization, { permitted_hosts: [] }` | Sinatra 4.2 rejects Host headers other than `localhost`, `.localhost`, `.test` and IP addresses in development with 403 "Host not permitted"; Sinatra 2 (upstream) had no such check. An empty list permits every host, as upstream did (review of #11) |
 
-No application code (`*.rb`, `schema.sql`, specs) has been changed to support the upgrade.
+Application logic is unchanged. The two lines added to `config.rb` and `api.rb` only restore upstream behavior that the dependency upgrade had changed.
 
 ## Major dependency changes (2026-11-30)
 
@@ -49,7 +51,17 @@ Run in Docker (`ruby:4.0`, `postgres:17`, `stripe/stripe-mock:latest`). The Stri
 - **API server:** starts with Puma 8. A new idempotency key returns 201. Repeating the same key returns the stored 201 and creates no second ride or charge (checked in the database). The same key with different parameters returns 409.
 - **Workers:** `completer`, `enqueuer` and `reaper` start and poll. `simulator` sends traffic; about half its requests return 500 on purpose (`raise_error=true`, `simulator.rb` lines 29–35).
 
+## Verification of the review fixes (2026-12-05)
+
+Same Docker setup as above.
+
+- **Stripe retries:** a probe that answers every request with 503 received 3 requests from one `Stripe::Charge.create` with the SDK defaults, and 1 request after loading the baseline's `config.rb`.
+- **Host check:** with the fix, requests with `Host: localhost:5004`, `api:5004` and `baseline.internal:5004` all return 201. Control run with the `host_authorization` line removed: `Host: api:5005` returns 403 "Host not permitted".
+- **RSpec:** unchanged, 28 of 29 pass (same stripe-mock limitation as above).
+
 ## Known limitations
 
 - `.travis.yml` is from upstream and no longer used. CI moves to GitHub Actions in #2.
+- In development mode (`RACK_ENV` unset), Sinatra binds the API to `localhost`, so it cannot be reached from other containers. This was true upstream as well; it is handled in #2.
+- The results in this file were produced with a stripe-mock preload helper that is not committed, so they cannot yet be rerun from the repository alone. #2 makes the stripe-mock setup part of the repository.
 - With stripe-mock, nothing can be learned about Stripe-side idempotency or card declines, because stripe-mock is stateless. This matters for E01 (#4).
