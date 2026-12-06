@@ -2,6 +2,16 @@
 
 A dated record of what was done, what failed and what was decided. Only things that actually happened go here. Newest entries first.
 
+## 2026-12-05 — Issue #3: baseline architecture
+
+- Wrote `docs/ARCHITECTURE.md` (marked Inherited): processes, tables, timeouts, how an atomic phase commits work and recovery point together, a sequence diagram through every recovery point, and a table of what a crash at each point leaves behind and what a retry or the completer does next.
+- Writing the crash table meant checking details in the gems, not just the baseline code. Four findings, recorded but not fixed because the baseline is a reference system:
+  - **F1, verified:** the enqueuer deletes jobs it never enqueued. `jobs.last` drops the 1000 limit (Sequel runs `ORDER BY id DESC LIMIT 1`), and the transaction option `isolation_level:` is not Sequel's (`isolation:`), so it runs at read committed. A check with 1500 staged jobs: 1000 enqueued, 1500 deleted, 500 lost.
+  - **F2, verified for connection errors:** any non-card Stripe error is stored as a final 503. stripe-ruby raises timeouts as the same `APIConnectionError`, so a timeout where the charge may have happened is never resumed. A check with Stripe unreachable: 503 stored, retry with the same key replays 503. The timeout-after-charge case needs E01 (#4).
+  - **F3 and F4, not verified:** Stripe may forget idempotency keys after 24 h while the completer retries for 72 h; the reaper deletes unfinished keys.
+- Added `lab/baseline/scripts/checks/` so F1 and F2 can be rerun. My first runs of the F2 check returned 500 for reasons in my script, not the baseline: no seeded user, then no client IP (`audit_records.origin_ip` is `NOT NULL`).
+- **Lesson:** the crash table for row 4 depends on Stripe's idempotency window, which the baseline's own timeouts do not respect. A failure model has to include the external system's retention limits, not just our own.
+
 ## 2026-12-05 — Issue #2: Docker setup and CI for the baseline
 
 - Added a Docker setup in `lab/baseline/`: a Dockerfile (Ruby 4.0.10), `docker-compose.yml` with Postgres 17.12, stripe-mock v0.206.0, a one-time `setup` job that seeds the users, and the four baseline processes. Optional `simulator` and `test` profiles.

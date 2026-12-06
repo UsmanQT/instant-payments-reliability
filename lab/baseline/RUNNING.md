@@ -51,6 +51,10 @@ stripe-mock is stateless. It accepts every request and remembers nothing, so:
 
 To use a real Stripe test account instead, remove `STRIPE_API_BASE` and set your own test key in `STRIPE_API_KEY`. Never commit a key.
 
+## Checks for documented findings
+
+`scripts/checks/` holds scripts that reproduce the findings in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Each file's header gives its command. They write to the development database, so run them on a stack you can throw away.
+
 ## CI
 
 `.github/workflows/baseline.yml` (repository root) runs the same steps on every push to `main` and every pull request: build, test suite, start the stack, smoke test.

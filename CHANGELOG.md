@@ -10,6 +10,7 @@ All notable changes to this project are listed here, one section per tagged rele
 - `lab/baseline`: snapshot of brandur/rocket-rides-atomic at `94b370d` (MIT) as a reference system.
 - Architecture decision records 0001–0003.
 - Docker setup for `lab/baseline` (Postgres, stripe-mock, all processes), a smoke-test script, and a GitHub Actions workflow running the specs and smoke test on every push and pull request (#2).
+- `docs/ARCHITECTURE.md`: the baseline's processes, recovery points and what a crash at each point leaves behind, plus four findings from studying the code; two check scripts in `lab/baseline/scripts/checks/` reproduce the verified ones (#3).
 
 ### Changed
 
