@@ -32,6 +32,7 @@ Keep this list complete. Every change to files in this folder must be recorded h
 | 2026-12-05 | `spec/api_spec.rb`, `spec/spec_helper.rb` | Tagged `stores results for a permanent failure` with `requires_real_stripe`; excluded such specs when `STRIPE_API_BASE` is set | stripe-mock accepts every charge and cannot produce the card decline the spec expects (#2) |
 | 2026-12-05 | `.travis.yml` | Removed | Replaced by `.github/workflows/baseline.yml` at the repository root (#2) |
 | 2026-12-05 | `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `docker/initdb.sh`, `scripts/smoke_test.sh`, `RUNNING.md` | Added | Run the baseline and its tests with Docker and stripe-mock, locally and in CI (#2) |
+| 2026-12-05 | `scripts/checks/enqueuer_batch.rb`, `scripts/checks/stripe_network_error.rb` | Added | Reproduce findings F1 and F2 in `docs/ARCHITECTURE.md`. They read and call the baseline code but do not change it (#3) |
 
 Application logic is unchanged. The lines added to `config.rb` and `api.rb` restore upstream behavior that the dependency upgrade had changed, or are configuration switches that do nothing unless their environment variable is set.
 

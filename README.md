@@ -38,7 +38,7 @@ docs/              architecture, design documents, development log, decision rec
 | `lab/baseline/` | **Inherited.** A snapshot of [brandur/rocket-rides-atomic](https://github.com/brandur/rocket-rides-atomic) at commit `94b370d`, MIT licensed. Kept as a reference implementation of Stripe-style idempotency keys to study and test against. Changes from upstream are listed in [`lab/baseline/UPSTREAM.md`](lab/baseline/UPSTREAM.md). |
 | Everything else | **Original work in this project**, Apache-2.0. |
 
-See [ADR 0002](docs/adr/0002-baseline-as-reference-system.md) for why the baseline is kept separate from the main lab.
+See [ADR 0002](docs/adr/0002-baseline-as-reference-system.md) for why the baseline is kept separate from the main lab. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the baseline works and what a crash at each step leaves behind.
 
 ## How work is tracked
 
