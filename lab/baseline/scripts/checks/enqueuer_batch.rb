@@ -3,7 +3,9 @@
 # Stages more jobs than one enqueuer batch (1000) holds, runs one enqueuer
 # pass, and counts jobs that were deleted without being enqueued.
 #
-# Run from lab/baseline/:
+# Run from lab/baseline/, with the stack's own enqueuer stopped so it does not
+# drain the same jobs:
+#   docker compose stop enqueuer
 #   docker compose run --rm --build setup bundle exec ruby scripts/checks/enqueuer_batch.rb
 #
 # Deletes every row in staged_jobs of the development database.

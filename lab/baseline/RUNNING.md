@@ -53,7 +53,7 @@ To use a real Stripe test account instead, remove `STRIPE_API_BASE` and set your
 
 ## Checks for documented findings
 
-`scripts/checks/` holds scripts that reproduce the findings in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Each file's header gives its command. They write to the development database, so run them on a stack you can throw away.
+`scripts/checks/` holds scripts that reproduce the findings in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Each file's header gives its command. They write to the development database, so run them on a stack you can throw away. Stop the stack's `enqueuer` before running `enqueuer_batch.rb`, or it will drain the same jobs.
 
 ## CI
 

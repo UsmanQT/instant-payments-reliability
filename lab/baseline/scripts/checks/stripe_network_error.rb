@@ -32,9 +32,11 @@ send_request = lambda do
 end
 
 first = send_request.call
-key = IdempotencyKey.first(idempotency_key: key_val)
-ride = Ride.first(idempotency_key_id: key.id)
 puts "first request: #{first.status} #{first.body}"
+key = IdempotencyKey.first(idempotency_key: key_val) ||
+  abort("no idempotency key was stored; the request failed before reaching Stripe")
+ride = Ride.first(idempotency_key_id: key.id) ||
+  abort("no ride was stored; the request failed before reaching Stripe")
 puts "stored key:    recovery_point=#{key.recovery_point} response_code=#{key.response_code}"
 puts "ride:          id=#{ride.id} stripe_charge_id=#{ride.stripe_charge_id.inspect}"
 

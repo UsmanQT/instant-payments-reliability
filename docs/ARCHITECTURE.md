@@ -72,7 +72,7 @@ sequenceDiagram
     alt new key
         A->>DB: INSERT key (recovery_point = started, locked_at = now)
     else existing key
-        Note over A: params differ → 409. Locked < 90 s ago → 409. Otherwise take the lock (unless finished)
+        Note over A: params differ → 409. Locked under 90 s ago → 409. Otherwise take the lock (unless finished)
     end
     A->>DB: COMMIT
     end
@@ -84,7 +84,7 @@ sequenceDiagram
     rect rgba(128,128,128,0.08)
     Note over A,S: ride_created → charge_created (lines 111–148)
     A->>DB: BEGIN
-    A->>S: Charge.create($20, Idempotency-Key: rocket-rides-atomic-<key id>)
+    A->>S: Charge.create($20, Idempotency-Key: rocket-rides-atomic-{key id})
     alt charge succeeds
         S-->>A: charge ch_…
         A->>DB: UPDATE ride SET stripe_charge_id, then UPDATE key SET recovery_point = charge_created
@@ -105,7 +105,7 @@ sequenceDiagram
     A-->>C: stored response (201, 402 or 503)
 ```
 
-The Stripe call is made while the phase's transaction is open, so the database transaction stays open for the whole network call. The idempotency key sent to Stripe is derived from the key's database ID, not from the client's header (line 136), so it is unique across all users.
+The Stripe call is made while the phase's transaction is open, so the database transaction stays open for the whole network call. The idempotency key sent to Stripe is derived from the key's database ID, not from the client's header (line 136), so it is unique across all users of one database. It is not unique across database resets: key IDs restart at 1 after `docker compose down -v`. Against a real Stripe test account, a reset within 24 hours reuses Stripe keys, and Stripe either replays an earlier charge or, if the parameters differ, returns an idempotency error that the baseline stores as 503.
 
 ## What a crash at each point leaves behind
 
@@ -113,7 +113,7 @@ The Stripe call is made while the phase's transaction is open, so the database t
 
 | # | Crash happens | Committed in the database | Not committed | What a client retry with the same key does | What the completer does |
 |---|---|---|---|---|---|
-| 1 | Before phase 0 commits | Nothing | Key | Starts fresh, as a new request | Nothing (there is no key) |
+| 1 | Before phase 0 commits | First attempt with this key: nothing. Later attempt: the key as it was | First attempt: the key. Later attempt: the new lock | First attempt: starts fresh, as a new request. Later attempt: resumes from the key's recovery point (after the old lock expires, if one was held) | First attempt: nothing (there is no key). Later attempt: as in the row for the key's recovery point |
 | 2 | In phase `started` | Key at `started`, **locked** | Ride, audit record | 409 "in progress" until the lock is 90 s old, then creates the ride and continues | After 5 min: replays the request, which continues from `started` |
 | 3 | In phase `ride_created`, before the Stripe call | Key at `ride_created`, locked; ride with no charge | Nothing else | 409 until 90 s, then calls Stripe and continues | After 5 min: same as the retry |
 | 4 | In phase `ride_created`, **after Stripe made the charge**, before `COMMIT` | Same as row 3. The database does not know the charge exists | `stripe_charge_id`, recovery point | 409 until 90 s, then calls Stripe again **with the same Stripe idempotency key**. Stripe returns the original charge instead of charging again, and the request continues. See the 24 h limit below | After 5 min: same as the retry |
@@ -162,7 +162,7 @@ A read timeout is the classic unknown outcome: Stripe may have made the charge. 
 
 ### F3. Stripe forgets idempotency keys after 24 hours; the baseline keeps retrying for 72 — not verified
 
-Row 4 of the crash table is safe only while Stripe still remembers the idempotency key. Stripe's v1 API says keys can be removed once they are at least 24 hours old, and a reused key after that is treated as a new request ([Stripe: Idempotent requests](https://docs.stripe.com/api/idempotent_requests)). The completer keeps retrying unfinished keys until the reaper deletes them at 72 hours. A key stuck at `ride_created` for more than 24 hours (for example during a long outage that keeps raising errors before the charge commits) would be retried against a Stripe that may no longer deduplicate it.
+Row 4 of the crash table is safe only while Stripe still remembers the idempotency key. Stripe's v1 API says keys can be removed once they are at least 24 hours old, and a reused key after that is treated as a new request ([Stripe: Idempotent requests](https://docs.stripe.com/api/idempotent_requests)). The completer keeps retrying unfinished keys until the reaper deletes them at 72 hours. A key stays at `ride_created` only when that phase rolls back after the Stripe call: a crash, a database error, or a serialization failure at `COMMIT` (a Stripe outage does not do it, because Stripe errors finish the key with 503, see F2). If that keeps happening for more than 24 hours after the first attempt, for example through repeated crashes or a long database failover, the completer retries against a Stripe that may no longer deduplicate the key.
 
 - Source: code reading plus Stripe's documentation. Not tested; stripe-mock does not implement idempotency.
 
