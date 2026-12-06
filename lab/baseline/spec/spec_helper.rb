@@ -19,6 +19,10 @@ VALID_PARAMS = {
 }.freeze
 
 RSpec.configure do |config|
+  # Added in this repository: stripe-mock (used when STRIPE_API_BASE is set) is
+  # stateless and accepts every charge, so it cannot produce a card decline.
+  # Specs that need real Stripe behavior are skipped there.
+  config.filter_run_excluding requires_real_stripe: true if ENV["STRIPE_API_BASE"]
 end
 
 def clear_database

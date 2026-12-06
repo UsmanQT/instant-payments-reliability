@@ -9,8 +9,10 @@ All notable changes to this project are listed here, one section per tagged rele
 - Repository structure for the four research themes, the postmortem dataset format, the experiment template, issue templates and the roadmap.
 - `lab/baseline`: snapshot of brandur/rocket-rides-atomic at `94b370d` (MIT) as a reference system.
 - Architecture decision records 0001–0003.
+- Docker setup for `lab/baseline` (Postgres, stripe-mock, all processes), a smoke-test script, and a GitHub Actions workflow running the specs and smoke test on every push and pull request (#2).
 
 ### Changed
 
 - `lab/baseline` runs on Ruby 4.0.10 with current gems. Its lockfile was regenerated and `rackup` added so the API server can start under Sinatra 4 (#1).
+- `lab/baseline` can point Stripe at stripe-mock (`STRIPE_API_BASE`) and bind to all interfaces (`API_BIND`); the upstream `.travis.yml` was removed (#2).
 - `lab/baseline` keeps upstream behavior under the new gems: Stripe SDK network retries are turned off (stripe-ruby 21 defaults to 2), and Sinatra 4's localhost-only host check is disabled (#1).

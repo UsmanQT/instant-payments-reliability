@@ -52,7 +52,7 @@ RSpec.describe API do
       expect(unwrap_ok(last_response.body)).to eq(Messages.ok)
     end
 
-    it "stores results for a permanent failure" do
+    it "stores results for a permanent failure", requires_real_stripe: true do
       key = create_key
       post "/rides", VALID_PARAMS,
         headers.merge({

@@ -12,6 +12,11 @@ class API < Sinatra::Base
   # list permits every host, as before.
   set :host_authorization, { permitted_hosts: [] }
 
+  # Added in this repository: Sinatra binds to localhost in development, which
+  # makes the API unreachable from other containers. API_BIND overrides it
+  # (docker-compose sets 0.0.0.0); unset keeps Sinatra's default.
+  set :bind, ENV["API_BIND"] if ENV["API_BIND"]
+
   post "/rides" do
     user = authenticate_user(request)
     key_val = validate_idempotency_key(request)
