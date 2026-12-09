@@ -4,7 +4,7 @@ Each phase is a GitHub milestone and ends with a tagged release. Phases 2 and 3 
 
 | Phase | Milestone | Themes | Outcome | Tag |
 |---|---|---|---|---|
-| 1 | **Foundation** | — | Baseline runs locally and in CI; its architecture is documented; project tracking is in place | `v0.1` |
+| 1 | **Foundation** (done 2026-12-08) | — | Baseline runs locally and in CI; its architecture is documented; project tracking is in place | [`v0.1`](https://github.com/UsmanQT/instant-payments-reliability/releases/tag/v0.1) |
 | 2 | **Baseline failure study** | 2 | First experiments against the baseline (crashes between recovery points, key reaping during an unknown outcome); `FAILURE_MODEL.md` v0 | `v0.2` |
 | 3 | **Postmortem dataset v1** | 1 | Record schema, about 30 public incidents coded, first taxonomy, each failure class mapped to a lab scenario | `v0.3` |
 | 4 | **payments-lab core** | 2 | Own system in Python: double-entry ledger, payment state machine with `UNKNOWN`, durable idempotency, outbox, reconciliation | `v0.4` |

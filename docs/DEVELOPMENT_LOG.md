@@ -2,6 +2,11 @@
 
 A dated record of what was done, what failed and what was decided. Only things that actually happened go here. Newest entries first.
 
+## 2026-12-08 — Phase 1 closed, v0.1
+
+- All Phase 1 issues (#1–#3) are merged. The baseline runs with one Docker command, CI runs its specs and a smoke test on every pull request and is a required check on `main`, and `docs/ARCHITECTURE.md` documents its recovery points.
+- Tagged `v0.1`. Next is Phase 2, starting with E01 (#4). Open design question for E01: stripe-mock cannot count charges per idempotency key, so the experiment needs either real Stripe test mode or a stateful fake.
+
 ## 2026-12-05 — Issue #3: baseline architecture
 
 - Wrote `docs/ARCHITECTURE.md` (marked Inherited): processes, tables, timeouts, how an atomic phase commits work and recovery point together, a sequence diagram through every recovery point, and a table of what a crash at each point leaves behind and what a retry or the completer does next.

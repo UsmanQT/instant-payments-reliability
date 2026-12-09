@@ -4,7 +4,7 @@ A research and engineering project on the **reliability and correctness of cloud
 
 Instant payments are fast, and in most schemes they cannot be reversed. In the cloud, timeouts, crashes, partitions and retries are routine. When a payment request times out, the sender often cannot tell whether the money moved. Retrying risks paying twice, and not retrying risks never paying. This project studies that problem from four connected angles and builds a lab to test it.
 
-> **Status:** Phase 1 (Foundation). Nothing below is a result yet unless it is marked **Verified** and links to a reproducible experiment.
+> **Status:** Phase 2 (Baseline failure study). Phase 1 was released as [v0.1](https://github.com/UsmanQT/instant-payments-reliability/releases/tag/v0.1). Nothing below is a result yet unless it is marked **Verified** and links to a reproducible experiment.
 
 ## Research themes
 
