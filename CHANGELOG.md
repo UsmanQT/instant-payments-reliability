@@ -4,6 +4,10 @@ All notable changes to this project are listed here, one section per tagged rele
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
+Phase 1: Foundation.
+
 ### Added
 
 - Repository structure for the four research themes, the postmortem dataset format, the experiment template, issue templates and the roadmap.
@@ -17,3 +21,6 @@ All notable changes to this project are listed here, one section per tagged rele
 - `lab/baseline` runs on Ruby 4.0.10 with current gems. Its lockfile was regenerated and `rackup` added so the API server can start under Sinatra 4 (#1).
 - `lab/baseline` can point Stripe at stripe-mock (`STRIPE_API_BASE`) and bind to all interfaces (`API_BIND`); the upstream `.travis.yml` was removed (#2).
 - `lab/baseline` keeps upstream behavior under the new gems: Stripe SDK network retries are turned off (stripe-ruby 21 defaults to 2), and Sinatra 4's localhost-only host check is disabled (#1).
+
+[Unreleased]: https://github.com/UsmanQT/instant-payments-reliability/compare/v0.1...HEAD
+[0.1.0]: https://github.com/UsmanQT/instant-payments-reliability/releases/tag/v0.1
