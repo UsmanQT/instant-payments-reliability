@@ -2,6 +2,13 @@
 
 A dated record of what was done, what failed and what was decided. Only things that actually happened go here. Newest entries first.
 
+## 2026-12-19 — Theme 5: learning-guided reliability
+
+- Added a fifth theme on machine learning, built around the problem this project studies rather than around reading or summarizing: (A) a learned fault search that steers toward money-invariant violations, (B) a resolver that decides how to resolve unknown outcomes, (C) early warning of rail degradation.
+- Decided in ADR 0004 that models only choose among already-safe actions (control plane) and never decide money movement; every result is reported next to a non-ML baseline and the invariant violation count.
+- Closest prior work for (A) is Mallory (Meng et al., CCS 2023), which uses Q-learning to choose faults for distributed-system fuzzing. The difference here is the reward: distance to a money-invariant violation instead of new system behavior. F2 from #3 gives (A) a known target on the baseline.
+- Roadmap: new Phase 7 (Learning-guided resolution); the former Phase 7 becomes Phase 8. Phase 4 now includes a structured event log, because the lab's own experiments are the training data.
+
 ## 2026-12-08 — Phase 1 closed, v0.1
 
 - All Phase 1 issues (#1–#3) are merged. The baseline runs with one Docker command, CI runs its specs and a smoke test on every pull request and is a required check on `main`, and `docs/ARCHITECTURE.md` documents its recovery points.

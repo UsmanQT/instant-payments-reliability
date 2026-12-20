@@ -2,7 +2,7 @@
 
 A research and engineering project on the **reliability and correctness of cloud-hosted instant payment systems** during distributed-systems failures.
 
-Instant payments are fast, and in most schemes they cannot be reversed. In the cloud, timeouts, crashes, partitions and retries are routine. When a payment request times out, the sender often cannot tell whether the money moved. Retrying risks paying twice, and not retrying risks never paying. This project studies that problem from four connected angles and builds a lab to test it.
+Instant payments are fast, and in most schemes they cannot be reversed. In the cloud, timeouts, crashes, partitions and retries are routine. When a payment request times out, the sender often cannot tell whether the money moved. Retrying risks paying twice, and not retrying risks never paying. This project studies that problem from five connected angles and builds a lab to test it.
 
 > **Status:** Phase 2 (Baseline failure study). Phase 1 was released as [v0.1](https://github.com/UsmanQT/instant-payments-reliability/releases/tag/v0.1). Nothing below is a result yet unless it is marked **Verified** and links to a reproducible experiment.
 
@@ -14,8 +14,9 @@ Instant payments are fast, and in most schemes they cannot be reversed. In the c
 | 2 | **A failure model for instant payments** | How should a system behave when a payment's outcome is unknown, retries are possible, and settlement is irrevocable? | [`research/02-failure-model`](research/02-failure-model) |
 | 3 | **Exactly-once across multiple rails** | Can multi-rail instant payments achieve effectively-once processing under fault injection, using ISO 20022 message flows? | [`research/03-exactly-once-iso20022`](research/03-exactly-once-iso20022) |
 | 4 | **Chaos engineering with money invariants** | Does a payment system stay financially correct (no duplicate debits, no lost credits, balanced ledgers) during infrastructure failures? | [`research/04-money-invariants`](research/04-money-invariants) |
+| 5 | **Learning-guided reliability** | Can machine learning find money-safety bugs sooner and resolve unknown outcomes faster, without ever deciding money movement on its own? | [`research/05-learning-guided-reliability`](research/05-learning-guided-reliability) |
 
-The themes feed into each other. Failure classes from Theme 1 become the failure model in Theme 2. That model drives the rail scenarios in Theme 3, and Theme 4 checks all of it under chaos experiments.
+The themes feed into each other. Failure classes from Theme 1 become the failure model in Theme 2. That model drives the rail scenarios in Theme 3, and Theme 4 checks all of it under chaos experiments. Theme 5 learns from those experiments: it steers fault injection toward money-safety bugs and decides how to resolve unknown outcomes, while the Theme 4 invariants stay enforced by deterministic code ([ADR 0004](docs/adr/0004-ml-in-control-plane.md)).
 
 ## Repository layout
 

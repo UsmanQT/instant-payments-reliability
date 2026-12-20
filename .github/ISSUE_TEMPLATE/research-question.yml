@@ -6,7 +6,7 @@ body:
     id: theme
     attributes:
       label: Theme
-      options: ["1 - Outage postmortems", "2 - Failure model", "3 - Exactly-once / ISO 20022", "4 - Money invariants"]
+      options: ["1 - Outage postmortems", "2 - Failure model", "3 - Exactly-once / ISO 20022", "4 - Money invariants", "5 - Learning-guided reliability"]
     validations: { required: true }
   - type: textarea
     id: question

@@ -4,6 +4,10 @@ All notable changes to this project are listed here, one section per tagged rele
 
 ## [Unreleased]
 
+### Added
+
+- Theme 5, learning-guided reliability: research question, three applications (learned fault search, unknown-outcome resolver, early warning of rail degradation), hypotheses and prior work in `research/05-learning-guided-reliability`, and ADR 0004 (models advise in the control plane; the money path stays deterministic). The roadmap gains Phase 7, Learning-guided resolution; the former Phase 7 is now Phase 8.
+
 ## [0.1.0] - 2026-12-08
 
 Phase 1: Foundation.
