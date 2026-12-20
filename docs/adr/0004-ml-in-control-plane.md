@@ -27,7 +27,7 @@ Every Theme 5 result is reported with:
 
 ## Consequences
 
-- payments-lab exposes its decision points (wait, inquire, give up, reroute) as an interface that a fixed policy or a model can implement.
+- payments-lab exposes its decision points (wait, inquire, escalate to reconciliation, route new payments to another rail) as an interface that a fixed policy or a model can implement. Marking an unknown payment failed or settled is not one of them: it happens only on confirmation from the rail, in the money path.
 - payments-lab logs structured events from the start, so experiments produce training data.
 - Theme 5 does not start until the invariant checker (Phase 6) exists, except for the event-log work in Phase 4.
 - This extends [ADR 0001](0001-single-repository.md): Theme 5 lives in this repository with its own folder and `theme:5-learning` label.

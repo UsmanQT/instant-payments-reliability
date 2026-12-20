@@ -18,15 +18,15 @@ Chaos testing usually injects faults at random. Double-charge bugs need very spe
 
 - **Idea:** learn a policy over fault schedules (which fault, where, when) that steers toward runs that come close to breaking a money invariant. Candidate methods: reinforcement learning, Bayesian optimization.
 - **Reward:** distance to an invariant violation (for example, a charge exists at the rail with no committed record), not generic state coverage.
-- **Benchmark:** the baseline, where finding F2 in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md) is a known target, then payments-lab.
+- **Benchmark:** F2 in [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md) is only a sanity check: any network error to the payment provider triggers it, so random injection finds it quickly too. The real targets need a specific combination of faults, for example a crash between the charge and the commit followed by a database failover, and bugs seeded on purpose into payments-lab whose trigger conditions are known.
 - **Metric:** invariant violations found per 1,000 runs and time to first violation, against random fault injection with the same budget.
 
 ### 5B. Unknown-outcome resolver (runtime) — #18
 
-When a payment times out, the system must choose between waiting, sending a status inquiry to the rail (pacs.028 in ISO 20022), or giving up. The baseline gives up permanently (F2); blind retries risk paying twice.
+When a payment times out, the system must choose between waiting, sending a status inquiry to the rail (pacs.028 in ISO 20022), or escalating it to reconciliation while it stays `UNKNOWN`. It must not simply give up: marking an unknown payment as failed is exactly F2 in the baseline, and blind retries risk paying twice. A payment becomes failed only when the rail confirms it did not settle, and that step belongs to the deterministic money path.
 
 - **Idea:** predict the probability that an unknown payment has already settled from the signals at that moment (elapsed time, error type, rail, recent rail health, retry history). Use it to choose and schedule the next safe action.
-- **Guardrail:** the resolver may only pick from actions that cannot double-pay. Sending a payment again on another rail is allowed only after the first is confirmed not settled.
+- **Guardrail:** the resolver may only pick from actions that cannot double-pay: wait, inquire, or escalate. It cannot mark a payment failed or settled. Sending a payment again on another rail is allowed only after the first is confirmed not settled.
 - **Metric:** time to resolution, number of status inquiries, and customer-visible delay, compared with fixed rule-based policies. Duplicate debits must stay at zero.
 
 ### 5C. Early warning of rail degradation (operations) — #19
@@ -47,7 +47,7 @@ This makes structured event logging a requirement for payments-lab from the star
 
 These are untested hypotheses, not findings.
 
-- **H5.1:** A fault-search policy rewarded by distance to an invariant violation finds the baseline's F2 failure in fewer runs than random fault injection with the same budget.
+- **H5.1:** A fault-search policy rewarded by distance to an invariant violation finds failures that need a specific combination of faults in fewer runs than random fault injection with the same budget. (F2 alone is too easy to tell them apart.)
 - **H5.2:** A learned resolver resolves unknown outcomes with fewer status inquiries or less delay than the best fixed rule-based policy, with zero duplicate debits.
 - **H5.3:** Rail degradation can be detected early enough to reroute new payments before their outcomes become unknown, at a false-alarm rate low enough to be useful.
 
